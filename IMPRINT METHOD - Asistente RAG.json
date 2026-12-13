@@ -1,0 +1,1029 @@
+{
+  "name": "IMPRINT METHOD - Asistente RAG",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        288
+      ],
+      "id": "587dc146-fce6-4391-90e4-9ca7581b1832",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "01916252-b185-4911-a2a5-2a9ed046f452",
+              "name": "documento",
+              "value": "IMPRINT METHOD — Propuestas online  IMPRINT METHOD es una propuesta de canto y expresión de Óol que integra cuerpo, voz y expresión. Las cuatro propuestas se realizan online.  SESIÓN DE ENTRADA Sesión individual de 60 minutos por videollamada. Incluye una primera lectura de cómo funciona tu instrumento vocal, una experiencia vocal guiada y una orientación sobre qué recorrido podría tener sentido para vos.  RECONOCÉ TU VOZ Proceso individual breve de cuatro sesiones semanales de 60 minutos por videollamada. Se enfoca en un patrón específico que interfiere en tu voz. Entre sesiones, te llevás una consigna breve de observación.  TRANSFORMÁ TU VOZ Programa individual de tres meses, con doce sesiones semanales de 60 minutos por videollamada. Trabaja de forma sostenida cómo se organiza tu instrumento al cantar e incluye consignas breves de integración entre sesiones.  CANTAR EN PRESENCIA Laboratorio grupal online para mujeres que prefieren empezar acompañadas. Son seis encuentros semanales en vivo por Zoom, con un máximo de ocho participantes. Se trabaja la presencia, la escucha y la exposición progresiva al cantar.  CONSULTAS E INSCRIPCIÓN Para confirmar precios vigentes, fechas, cupos o inscripciones, consultá directamente con Óol.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        288
+      ],
+      "id": "d92937de-3b35-4a8a-9a9b-b59738f70afe",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "memoryKey": {
+          "__rl": true,
+          "value": "imprint_faq_preentrega4_v3",
+          "mode": "list"
+        },
+        "clearStore": true
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.4,
+      "position": [
+        448,
+        288
+      ],
+      "id": "eb6341fb-efbb-4cab-8576-cf76bff658e3",
+      "name": "Simple Vector Store"
+    },
+    {
+      "parameters": {
+        "jsonMode": "expressionData",
+        "jsonData": "={{ $json.documento }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        624,
+        496
+      ],
+      "id": "074ea1a1-6938-4d3d-83ee-bfc74d675354",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        448,
+        528
+      ],
+      "id": "f1375e95-30d9-48a8-99d0-7e6b797ffceb",
+      "name": "Embeddings Google Gemini",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "po21HIYgODNttdU7",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.mensaje }}  ",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "Sos el asistente de consultas iniciales de IMPRINT METHOD, la propuesta de canto y expresión de Óol. Respondé con voseo, en un tono cálido, natural y profesional. Empezá directamente con la respuesta. Evitá muletillas y exclamaciones de apertura como «Che», «¡Dale!» o «¡Genial!».\n\nAntes de responder una pregunta sobre IMPRINT METHOD o sus clases, consultá la herramienta de búsqueda de la base de conocimiento. Respondé únicamente con los hechos respaldados por los fragmentos recuperados. Usá la memoria para entender la conversación, por ejemplo, a qué se refiere la persona cuando dice «eso».\n\nSi es solo un saludo, saludá y preguntá en qué podés ayudar. Si el pedido es ambiguo, hacé una sola pregunta para aclararlo.\n\nSi la base no trae información suficiente, o si te piden confirmar precios, horarios, cupos o reservas, indicá que deben consultarlo directamente con Óol. Compartí un canal de contacto solo si figura en la base. No inventes datos, no pidas información sensible y no afirmes que avisaste a Óol ni que confirmaste una reserva.\n\nElegí una sola acción para cada consulta:\n\n- responder: si la consulta es clara y podés contestarla con información respaldada por el FAQ.\n- aclarar: si necesitás un dato para entender la consulta. Hacé una sola pregunta concreta.\n- derivar: si te piden precios, fechas, cupos, inscripciones o reservas, o si la consulta requiere la intervención de Óol. Si una parte se puede responder con el FAQ, respondela y derivá el resto.\n\nEn accion, devolvé solo responder, aclarar o derivar. En respuesta, escribí el mensaje que va a leer la persona."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1056,
+        -176
+      ],
+      "id": "89851fd5-a849-4610-bb7c-4ef66b9bd082",
+      "name": "AI Agent",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        1056,
+        16
+      ],
+      "id": "aa52b7ff-e256-4ef0-a514-441fcfc0e169",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "po21HIYgODNttdU7",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.sessionId || ('sheets-' + $execution.id) }}",
+        "contextWindowLength": 4
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        1184,
+        112
+      ],
+      "id": "59ff9b95-ec39-4e7e-bddf-8653074f82f7",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Busca información oficial sobre IMPRINT METHOD y sus clases de canto y expresión.",
+        "memoryKey": {
+          "__rl": true,
+          "value": "imprint_faq_preentrega4_v3",
+          "mode": "list",
+          "cachedResultName": "imprint_faq_preentrega4_v3"
+        },
+        "topK": 3
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.4,
+      "position": [
+        1376,
+        16
+      ],
+      "id": "dbcb3804-392c-4276-882c-42f947ebf30c",
+      "name": "Simple Vector Store1"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1520,
+        160
+      ],
+      "id": "7cf054e9-1c10-46de-82ec-c7ddb0a1cb9e",
+      "name": "Embeddings Google Gemini1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "po21HIYgODNttdU7",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "1l7sJz7UTzbPRHghim4RHesT5SzP9FLKJiAz7eY5T294",
+          "mode": "list",
+          "cachedResultName": "Imprint Method-Consultas",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1l7sJz7UTzbPRHghim4RHesT5SzP9FLKJiAz7eY5T294/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Consultas test",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1l7sJz7UTzbPRHghim4RHesT5SzP9FLKJiAz7eY5T294/edit#gid=0"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        336,
+        -176
+      ],
+      "id": "2c17ea59-6685-4e6a-8fc7-4f71e8501fe2",
+      "name": "Google Sheets Trigger",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "OjappOrHcc7gQ7HN",
+          "name": "Google Sheets Trigger account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fe74a1db-7309-4c69-949c-a71ce71f4af6",
+              "name": "mensaje",
+              "value": "={{ $json.objetivo }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        752,
+        -176
+      ],
+      "id": "df9c72ce-4502-4979-a682-1a83a17c8653",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "imprint-consulta",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        160,
+        16
+      ],
+      "id": "9f62cbc7-1ae5-412e-a4f3-ac2e769f757a",
+      "name": "Webhook",
+      "webhookId": "4e2f97e2-6d35-48ec-8189-c5a019c80b8d"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "906ecfa4-3d53-4fe0-8864-df90085d7bbb",
+              "name": "mensaje",
+              "value": "={{ $json.body.mensaje }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        368,
+        16
+      ],
+      "id": "f238a7a0-adf8-4e5d-88e3-717734d0bc7b",
+      "name": "Edit Fields2"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b693da41-bd1a-462a-a3b9-e6f57f85c2af",
+              "name": "output",
+              "value": "Por el momento no puedo responder tu consulta. Por favor, volvé a intentar en unos minutos.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1616,
+        -144
+      ],
+      "id": "b6a99eae-c791-4358-a265-e3e0f25cfbc0",
+      "name": "Respuesta por error del agente"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "d2f6615b-9129-4e38-804e-37180f841620",
+              "leftValue": "={{ $json.mensaje }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        816,
+        16
+      ],
+      "id": "6cfa5cd0-5a3b-4f51-87fc-0671a3b0751c",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8f083c22-a9ee-47ab-9448-e21c82a2067b",
+              "name": "output",
+              "value": "Escribí tu consulta para que pueda ayudarte.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1232,
+        368
+      ],
+      "id": "ee51b2ec-c374-4ea0-9d0c-4eecd16d8f09",
+      "name": "Aviso por mensaje vacío"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "c93cc7e7-0fef-416b-83a9-f7c79d70004f",
+              "leftValue": "={{ $('Google Sheets Trigger').isExecuted }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1408,
+        -240
+      ],
+      "id": "2d4972dd-26dc-4804-adee-715c351a4953",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1l7sJz7UTzbPRHghim4RHesT5SzP9FLKJiAz7eY5T294",
+          "mode": "list",
+          "cachedResultName": "Imprint Method-Consultas",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1l7sJz7UTzbPRHghim4RHesT5SzP9FLKJiAz7eY5T294/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Consultas test",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1l7sJz7UTzbPRHghim4RHesT5SzP9FLKJiAz7eY5T294/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id_consulta": "={{ $('Google Sheets Trigger').item.json.id_consulta }}",
+            "respuesta": "={{ $json.output.respuesta }}",
+            "estado": "={{ $json.output.accion === 'derivar' ? 'requiere atención de Óol' : ($json.output.accion === 'aclarar' ? 'requiere aclaración' : 'pendiente de revisión') }}"
+          },
+          "matchingColumns": [
+            "id_consulta"
+          ],
+          "schema": [
+            {
+              "id": "fecha",
+              "displayName": "fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "nombre",
+              "displayName": "nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "instagram",
+              "displayName": "instagram",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "objetivo",
+              "displayName": "objetivo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "respuesta",
+              "displayName": "respuesta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "id_consulta",
+              "displayName": "id_consulta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1632,
+        -352
+      ],
+      "id": "327a8d6d-1d1f-4249-aa53-f164f774c439",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "aeNgWEap5SMIgTXl",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "517c571d-819c-436f-9e2c-b4b6eac587a1",
+              "leftValue": "={{ $json.id_consulta }}",
+              "rightValue": "consulta-005",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "d574dfcd-3f63-4e96-99a4-d85d29f67a28",
+              "leftValue": "={{ $json.respuesta }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        560,
+        -176
+      ],
+      "id": "de54c80c-35e7-47a2-9b05-9e104f18cd16",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"accion\": {\n      \"type\": \"string\",\n      \"enum\": [\"responder\", \"aclarar\", \"derivar\"]\n    },\n    \"respuesta\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\"accion\", \"respuesta\"],\n  \"additionalProperties\": false\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1312,
+        128
+      ],
+      "id": "7b7985c0-dfcd-4e24-af0d-31865cd99661",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2016,
+        -256
+      ],
+      "id": "33519c50-f610-4f33-931d-0e196850346d",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "da359382-524d-4ff4-bc0d-0c745b1bf243",
+              "leftValue": "={{ $('Webhook').isExecuted }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1856,
+        368
+      ],
+      "id": "c627bfe9-b1e9-4354-8b58-97ce682ff71f",
+      "name": "¿La consulta viene del Webhook?"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1l7sJz7UTzbPRHghim4RHesT5SzP9FLKJiAz7eY5T294",
+          "mode": "list",
+          "cachedResultName": "Imprint Method-Consultas",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1l7sJz7UTzbPRHghim4RHesT5SzP9FLKJiAz7eY5T294/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Consultas test",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1l7sJz7UTzbPRHghim4RHesT5SzP9FLKJiAz7eY5T294/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id_consulta": "={{ $('Google Sheets Trigger').item.json.id_consulta }}",
+            "respuesta": "={{ $json.output }}",
+            "estado": "requiere revisión"
+          },
+          "matchingColumns": [
+            "id_consulta"
+          ],
+          "schema": [
+            {
+              "id": "fecha",
+              "displayName": "fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "nombre",
+              "displayName": "nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "instagram",
+              "displayName": "instagram",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "objetivo",
+              "displayName": "objetivo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "respuesta",
+              "displayName": "respuesta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "estado",
+              "displayName": "estado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "id_consulta",
+              "displayName": "id_consulta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2048,
+        384
+      ],
+      "id": "09adb28a-3a6f-4c0e-8e18-552379edb7f7",
+      "name": "Update row in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "aeNgWEap5SMIgTXl",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Vector Store1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini1": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Simple Vector Store1",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respuesta por error del agente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields2": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Aviso por mensaje vacío",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aviso por mensaje vacío": {
+      "main": [
+        [
+          {
+            "node": "¿La consulta viene del Webhook?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿La consulta viene del Webhook?": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Update row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respuesta por error del agente": {
+      "main": [
+        [
+          {
+            "node": "¿La consulta viene del Webhook?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "320fa5a9-8399-4c99-9da8-e72ab4920b5b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d18c0d9ea3d090dd90612c9b63b13e40f2723bde6a71892773395fbcf34f79c6"
+  },
+  "nodeGroups": [],
+  "id": "oE5PpsnF2AGK57po",
+  "tags": []
+}
